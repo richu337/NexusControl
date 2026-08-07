@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.*.example
+
+# Production environment (machine-specific URLs/secrets — never commit)
+.env.production
+.env.*.production
+!.env.production.example
+!.env.*.production.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Firebase
+firebase-debug.log
+*firebase*.log
+serviceAccountKey.json
+*serviceAccount*.json
+.firebase/
+
+# Agent release artifacts
+apps/agent/release/
+
+# Capacitor
+apps/web/android/
+
+# Backend local file store
+apps/backend/data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

@@ -1,0 +1,39 @@
+# Render blueprint for the Nexus Control backend.
+# Create a service from this file (or paste these env vars into a Web Service):
+#   https://dashboard.render.com/blueprints/new
+#
+# After first deploy, open the service's Environment tab and paste the
+# FIREBASE_SERVICE_ACCOUNT_B64 value (the value is intentionally empty below):
+#   PowerShell:  [Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.nexus\serviceAccountKey.json"))
+#   bash:        base64 -w0 ~/.nexus/serviceAccountKey.json
+#
+# Free-tier note: instances spin down after ~15 min of no inbound traffic, so
+# the first connection after idle pays a ~50s cold-start. The agent reconnects
+# automatically with exponential backoff, so it self-heals — but for instant
+# wake-up from the dashboard/Android, upgrade to a paid "always-on" plan.
+services:
+  - type: web
+    name: nexus-control-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build:backend
+    startCommand: node apps/backend/dist/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 8787
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AGENT_AUTH_SECRET
+        generateValue: true
+      - key: FIREBASE_PROJECT_ID
+        value: nexuscontrol-5ecbe
+      - key: FIREBASE_SERVICE_ACCOUNT_B64
+        sync: false
+      # Allowed origins for REST + Socket.IO.
+      #  - https://nexuscontrol-5ecbe.web.app  -> Firebase Hosting dashboard
+      #  - https://localhost                   -> Android Capacitor webview
+      - key: CORS_ORIGINS
+        value: https://nexuscontrol-5ecbe.web.app,https://localhost

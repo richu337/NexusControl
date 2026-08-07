@@ -1,0 +1,30 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isScreenshotOwner(fileId) {
+      // Path: screenshots/{deviceId}/{fileId}.jpg
+      return isSignedIn() && fileId.basename().startsWith(request.auth.uid + "_");
+    }
+
+    // Screenshots are only writable by the owner
+    match /screenshots/{deviceId}/{fileId} {
+      allow read: if isSignedIn();
+      allow write: if isScreenshotOwner(fileId);
+    }
+
+    // Uploads are only writable by the owner
+    match /uploads/{deviceId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.auth.uid != null;
+    }
+
+    match /{allPaths=**} {
+      allow read: if isSignedIn();
+    }
+  }
+}

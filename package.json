@@ -1,0 +1,40 @@
+{
+  "name": "nexus-control",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Secure remote desktop control platform for Windows laptops",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm-run-all --parallel dev:backend dev:web",
+    "dev:web": "npm run dev --workspace=@nexus/web",
+    "dev:backend": "npm run dev --workspace=@nexus/backend",
+    "dev:agent": "npm run dev --workspace=@nexus/agent",
+    "build": "npm run build --workspace=@nexus/shared && npm run build --workspace=@nexus/backend && npm run build --workspace=@nexus/web && npm run build --workspace=@nexus/agent",
+    "build:backend": "npm run build --workspace=@nexus/shared && npm run build --workspace=@nexus/backend",
+    "build:web": "npm run build --workspace=@nexus/web",
+    "build:web:prod": "npm run build:prod --workspace=@nexus/web",
+    "build:agent": "npm run build --workspace=@nexus/shared && npm run build --workspace=@nexus/agent",
+    "start": "node apps/backend/dist/index.js",
+    "start:agent": "npm run start --workspace=@nexus/agent",
+    "agent:exe": "npm run build:exe --workspace=@nexus/agent",
+    "agent:installer": "npm run installer --workspace=@nexus/agent",
+    "agent:release": "npm run release --workspace=@nexus/agent",
+    "android:sync": "npm run android:sync --workspace=@nexus/web",
+    "android:apk": "npm run android:apk --workspace=@nexus/web",
+    "android:apk:prod": "npm run android:apk:prod --workspace=@nexus/web",
+    "deploy": "npm run build:web && firebase deploy",
+    "deploy:hosting": "npm run build:web && firebase deploy --only hosting",
+    "deploy:rules": "firebase deploy --only firestore:rules",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "npm-run-all": "^4.1.5"
+  }
+}
