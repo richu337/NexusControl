@@ -16,7 +16,9 @@ services:
     name: nexus-control-backend
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build:backend
+    # Render sets NODE_ENV=production during build, which makes `npm install`
+    # skip devDependencies (TypeScript + @types/*) — the build needs them.
+    buildCommand: npm install --include=dev && npm run build:backend
     startCommand: node apps/backend/dist/index.js
     healthCheckPath: /health
     envVars:
